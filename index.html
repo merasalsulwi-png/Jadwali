@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جدولي — منظم الجداول الذكي للطلاب</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-grad-1: #0f172a;
+      --bg-grad-2: #111827;
+      --card: rgba(15, 23, 42, 0.92);
+      --card-2: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-strong: #0284c7;
+      --accent: #a78bfa;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.14), transparent 38%),
+        linear-gradient(160deg, var(--bg-dark), var(--bg-grad-1) 50%, var(--bg-grad-2));
+      line-height: 1.75;
+      padding: 24px 14px 48px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .logo-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(14, 165, 233, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-header h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+
+    .brand-header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 600;
+      margin: 0 0 14px;
+      color: #f8fafc;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0b1220;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .field-label {
+      display: block;
+      margin: 8px 0 6px;
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 0.93rem;
+      min-height: 22px;
+      margin-top: 4px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .prayer-note {
+      font-size: 0.88rem;
+      color: var(--success);
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #1e293b;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .tag-prayer { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+    .tag-study { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .tag-quran { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
+    .tag-hobby { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
+    .tag-busy { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+
+    .tips {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 18px;
+    }
+
+    .tips h3 { margin: 0 0 8px; color: var(--success); }
+    .tips ul { margin: 0; padding-right: 20px; }
+
+    .ai-box {
+      background: var(--card-2);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 18px;
+    }
+
+    .ai-box h3 {
+      margin: 0 0 8px;
+      color: var(--accent);
+    }
+
+    .ai-result {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      white-space: pre-wrap;
+      line-height: 1.85;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- الشعار المرسوم لمشروع جدولي -->
+    <div class="brand-header">
+      <div class="logo-wrap" aria-label="شعار جدولي">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="10" width="36" height="32" rx="8" stroke="white" stroke-width="3.2"/>
+          <path d="M6 19H42" stroke="white" stroke-width="3"/>
+          <path d="M16 6V13" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M32 6V13" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M16 29L22 34L33 24" stroke="#A7F3D0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>جدولي</h1>
+        <p>مرحبًا بك! سوف أنظم لك جدولًا دراسيًا ويوميًا متوازنًا بدقة.</p>
+      </div>
+    </div>
+
+    <!-- بطاقة الأسئلة -->
+    <div class="card" id="wizardCard">
+      <div class="step-badge" id="stepBadge">الخطوة 1</div>
+      <div class="question-text" id="questionText"></div>
+      <div id="inputArea"></div>
+      <div class="error" id="errorMsg"></div>
+
+      <div class="actions">
+        <button class="btn-primary" id="nextBtn">التالي</button>
+        <button class="btn-secondary hidden" id="backBtn">السابق</button>
+      </div>
+    </div>
+
+    <!-- بطاقة الجدول والنتائج -->
+    <div class="card hidden" id="resultCard">
+      <h2 style="margin-top:0; color:#fff;">جدولك اليومي والدراسي المنظم</h2>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="prayer-note" id="prayerSourceNote"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:170px;">الوقت</th>
+            <th style="width:110px;">الفئة</th>
+            <th>النشاط</th>
+            <th>التفاصيل</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+
+      <div class="tips">
+        <h3>نصائح للمذاكرة والدراسة</h3>
+        <ul>
+          <li>التزم ببدء الجلسة في وقتها المحدد دون تأجيل، واجعل الهاتف بعيدًا أثناء المذاكرة.</li>
+          <li>قسّم الدرس إلى أفكار صغيرة واكتب ملخصًا قصيرًا بكلماتك الخاصة بعد كل فقرة.</li>
+          <li>ابدأ بالمادة الأصعب عندما يكون تركيزك في أعلى مستوى، واترك المراجعة السريعة لآخر اليوم.</li>
+          <li>أخذ استراحة قصيرة بين الجلسات يحافظ على جودة الاستيعاب ويمنع الإرهاق.</li>
+          <li>الثبات على الصلوات وورد القرآن يمنح يومك هدوءًا وبركة في الوقت.</li>
+        </ul>
+      </div>
+
+      <!-- قسم المواد الصعبة والاتصال بالـ API -->
+      <div class="ai-box">
+        <h3>مساعد المواد الصعبة (شرح مبسط + تمارين)</h3>
+        <p style="margin:0 0 12px; color:var(--muted); font-size:0.95rem;">
+          بعد تصميم جدولك، اختر المادة الصعبة واكتب الدرس المتعثر فيه للحصول على شرح مبسط وقوي مع تمارين محددة عبر API.
+        </p>
+
+        <label class="field-label" for="hardSubjectInput">ما هي المادة الصعبة؟</label>
+        <input type="text" id="hardSubjectInput" autocomplete="off" />
+
+        <label class="field-label" for="hardLessonInput">ما هو الدرس الذي تستصعبه؟</label>
+        <input type="text" id="hardLessonInput" autocomplete="off" />
+
+    
+
+        <div class="actions">
+          <button class="btn-accent" id="explainBtn">اشرح الدرس وأعطني تمارين</button>
+          <button class="btn-secondary" id="restartBtn">إنشاء جدول جديد</button>
+        </div>
+
+        <div class="error" id="aiError"></div>
+        <div class="ai-result hidden" id="aiResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      duration: "",
+      wakeTime: "",
+      sleepTime: "",
+      busyTime: "",
+      busyPeriod: "",
+      hasHobby: "",
+      hobbyName: "",
+      hobbyTime: "",
+      hobbyPeriod: "",
+      subjectsCount: 1,
+      subjectsNames: []
+    };
+
+    const steps = [
+      {
+        id: "duration",
+        question: "ما مدة الجدول التي تريد تنظيمها؟",
+        type: "text",
+        key: "duration"
+      },
+      {
+        id: "wakeTime",
+        question: "ما وقت استيقاظك؟",
+        type: "text",
+        key: "wakeTime"
+      },
+      {
+        id: "sleepTime",
+        question: "ما وقت نومك؟",
+        type: "text",
+        key: "sleepTime"
+      },
+      {
+        id: "busyTime",
+        question: "ما أوقات انشغالك من متى إلى متى؟",
+        type: "text",
+        key: "busyTime"
+      },
+      {
+        id: "busyPeriod",
+        question: "هل أوقات انشغالك صباحًا أم مساءً؟",
+        type: "period",
+        key: "busyPeriod"
+      },
+      {
+        id: "hasHobby",
+        question: "هل لديك هوايات؟",
+        type: "text",
+        key: "hasHobby"
+      },
+      {
+        id: "hobbyName",
+        question: "ما هي هوايتك؟",
+        type: "text",
+        key: "hobbyName",
+        skipIf: () => isNegative(state.hasHobby)
+      },
+      {
+        id: "hobbyTime",
+        question: "متى تؤدي هوايتك؟",
+        type: "text",
+        key: "hobbyTime",
+        skipIf: () => isNegative(state.hasHobby)
+      },
+      {
+        id: "hobbyPeriod",
+        question: "هل تمارس هوايتك صباحًا أم مساءً؟",
+        type: "period",
+        key: "hobbyPeriod",
+        skipIf: () => isNegative(state.hasHobby)
+      },
+      {
+        id: "subjectsCount",
+        question: "كم عدد المواد التي تريد مذاكرتها أثناء هذه المدة؟",
+        type: "text",
+        key: "subjectsCount"
+      },
+      {
+        id: "subjectsNames",
+        question: "اكتب أسماء المواد التي تريد مذاكرتها:",
+        type: "subjects",
+        key: "subjectsNames"
+      }
+    ];
+
+    let currentStep = 0;
+
+    const stepBadge = document.getElementById("stepBadge");
+    const questionText = document.getElementById("questionText");
+    const inputArea = document.getElementById("inputArea");
+    const errorMsg = document.getElementById("errorMsg");
+    const nextBtn = document.getElementById("nextBtn");
+    const backBtn = document.getElementById("backBtn");
+    const wizardCard = document.getElementById("wizardCard");
+    const resultCard = document.getElementById("resultCard");
+    const summaryGrid = document.getElementById("summaryGrid");
+    const prayerSourceNote = document.getElementById("prayerSourceNote");
+    const scheduleBody = document.getElementById("scheduleBody");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function isNegative(val) {
+      if (!val) return false;
+      const t = val.trim().toLowerCase();
+      return ["لا", "لا يوجد", "لا توجد", "ليس لدي", "ما عندي", "مافي", "no", "none"].includes(t);
+    }
+
+    function normalizeDigits(str) {
+      const ar = "٠١٢٣٤٥٦٧٨٩";
+      const fa = "۰۱۲۳۴۵۶۷۸۹";
+      return String(str || "")
+        .replace(/[٠-٩]/g, (d) => ar.indexOf(d))
+        .replace(/[۰-۹]/g, (d) => fa.indexOf(d));
+    }
+
+    // تحليل مرن يقبل أي صيغة للوقت
+    function parseTime(input, fallbackPeriod = null) {
+      if (!input) return null;
+      const s = normalizeDigits(input).trim().toLowerCase();
+      const match = s.match(/(\d{1,2})(?:\s*[:.\-،]\s*(\d{1,2}))?\s*(ص|صباحا|صباحاً|م|مساء|مساءً|am|pm)?/);
+      if (!match) return null;
+
+      let h = parseInt(match[1], 10);
+      let m = match[2] ? parseInt(match[2], 10) : 0;
+      const periodToken = match[3] || "";
+
+      if (h > 24 || m > 59) return null;
+      if (h === 24) h = 0;
+
+      let isPM = ["م", "مساء", "مساءً", "pm"].includes(periodToken);
+      let isAM = ["ص", "صباحا", "صباحاً", "am"].includes(periodToken);
+
+      if (!isPM && !isAM && fallbackPeriod) {
+        if (fallbackPeriod.includes("مساء")) isPM = true;
+        if (fallbackPeriod.includes("صباح")) isAM = true;
+      }
+
+      if (isPM && h < 12) h += 12;
+      if (isAM && h === 12) h = 0;
+
+      return h * 60 + m;
+    }
+
+    function formatTime(totalMin) {
+      const m = ((totalMin % 1440) + 1440) % 1440;
+      const h24 = Math.floor(m / 60);
+      const min = m % 60;
+      const suffix = h24 >= 12 ? "م" : "ص";
+      let h12 = h24 % 12;
+      if (h12 === 0) h12 = 12;
+      return `${h12}:${String(min).padStart(2, "0")} ${suffix}`;
+    }
+
+    function renderStep() {
+      while (currentStep < steps.length && steps[currentStep].skipIf && steps[currentStep].skipIf()) {
+        currentStep++;
+      }
+
+      if (currentStep >= steps.length) {
+        generateSchedule();
+        return;
+      }
+
+      const step = steps[currentStep];
+      stepBadge.textContent = `السؤال ${currentStep + 1} من ${steps.length}`;
+      questionText.textContent = step.question;
+      errorMsg.textContent = "";
+      inputArea.innerHTML = "";
+
+      if (step.type === "text") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = "currentInput";
+        input.autocomplete = "off";
+        input.value = typeof state[step.key] === "string" ? state[step.key] : "";
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") nextBtn.click();
+        });
+        inputArea.appendChild(input);
+        setTimeout(() => input.focus(), 50);
+      } else if (step.type === "period") {
+        const select = document.createElement("select");
+        select.id = "currentInput";
+        ["صباحًا", "مساءً", "صباحًا ومساءً"].forEach((opt) => {
+          const option = document.createElement("option");
+          option.value = opt;
+          option.textContent = opt;
+          if (state[step.key] === opt) option.selected = true;
+          select.appendChild(option);
+        });
+        inputArea.appendChild(select);
+      } else if (step.type === "subjects") {
+        const count = Math.max(1, Math.min(20, state.subjectsCount || 1));
+        for (let i = 0; i < count; i++) {
+          const lbl = document.createElement("label");
+          lbl.className = "field-label";
+          lbl.textContent = `المادة ${i + 1}`;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "subject-name-input";
+          inp.autocomplete = "off";
+          inp.value = state.subjectsNames[i] || "";
+          inputArea.appendChild(lbl);
+          inputArea.appendChild(inp);
+        }
+      }
+
+      backBtn.classList.toggle("hidden", currentStep === 0);
+      nextBtn.textContent = currentStep === steps.length - 1 ? "إنشاء الجدول" : "التالي";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      const step = steps[currentStep];
+
+      if (step.type === "subjects") {
+        const inputs = [...document.querySelectorAll(".subject-name-input")];
+        const names = inputs.map((el) => el.value.trim()).filter(Boolean);
+        if (names.length < inputs.length) {
+          errorMsg.textContent = "يرجى إدخال أسماء جميع المواد للمتابعة.";
+          return;
+        }
+        state.subjectsNames = names;
+      } else {
+        const el = document.getElementById("currentInput");
+        const val = el ? el.value.trim() : "";
+        if (!val) {
+          errorMsg.textContent = "يرجى إدخال الإجابة للمتابعة.";
+          return;
+        }
+        if (step.key === "subjectsCount") {
+          const num = parseInt(normalizeDigits(val).replace(/\D/g, ""), 10);
+          if (!num || num < 1) {
+            errorMsg.textContent = "يرجى إدخال عدد صحيح للمواد.";
+            return;
+          }
+          state.subjectsCount = num;
+        } else {
+          state[step.key] = val;
+        }
+      }
+
+      currentStep++;
+      renderStep();
+    });
+
+    backBtn.addEventListener("click", () => {
+      do {
+        currentStep = Math.max(0, currentStep - 1);
+      } while (currentStep > 0 && steps[currentStep].skipIf && steps[currentStep].skipIf());
+      renderStep();
+    });
+
+    // جلب أوقات الصلاة الصحيحة لمدينة صنعاء عبر API مع خطة احتياطية
+    async function fetchPrayerTimes() {
+      try {
+        const res = await fetch("https://api.aladhan.com/v1/timingsByCity?city=Sanaa&country=Yemen&method=4");
+        if (!res.ok) throw new Error("API error");
+        const data = await res.json();
+        const t = data.data.timings;
+        return {
+          source: "تم جلب أوقات الصلاة الصحيحة تلقائيًا حسب توقيت صنعاء.",
+          list: [
+            { name: "صلاة الفجر", time: parseTime(t.Fajr) },
+            { name: "صلاة الظهر", time: parseTime(t.Dhuhr) },
+            { name: "صلاة العصر", time: parseTime(t.Asr) },
+            { name: "صلاة المغرب", time: parseTime(t.Maghrib) },
+            { name: "صلاة العشاء", time: parseTime(t.Isha) }
+          ]
+        };
+      } catch {
+        return {
+          source: "تم استخدام الأوقات التقريبية للصلاة (تعذر الاتصال بـ API أوقات الصلاة حاليًا).",
+          list: [
+            { name: "صلاة الفجر", time: 5 * 60 + 15 },
+            { name: "صلاة الظهر", time: 12 * 60 + 5 },
+            { name: "صلاة العصر", time: 15 * 60 + 18 },
+            { name: "صلاة المغرب", time: 17 * 60 + 38 },
+            { name: "صلاة العشاء", time: 19 * 60 + 5 }
+          ]
+        };
+      }
+    }
+
+    // تنسيق قوي يمنع تداخل المذاكرة مع الصلوات أو الانشغال أو الهواية
+    function hasOverlap(startA, endA, startB, endB) {
+      return startA < endB && endA > startB;
+    }
+
+    async function generateSchedule() {
+      wizardCard.classList.add("hidden");
+      resultCard.classList.remove("hidden");
+
+      const wake = parseTime(state.wakeTime, "صباحًا") ?? 6 * 60;
+      let sleep = parseTime(state.sleepTime, "مساءً") ?? 22 * 60;
+      if (sleep <= wake) sleep += 1440;
+
+      const prayersData = await fetchPrayerTimes();
+      prayerSourceNote.textContent = prayersData.source;
+
+      const blocks = [];
+
+      // 1) تثبيت أوقات الصلوات
+      prayersData.list.forEach((p) => {
+        if (p.time === null) return;
+        let pt = p.time;
+        if (pt < wake) pt += 1440;
+        if (pt >= wake && pt <= sleep) {
+          blocks.push({
+            start: pt,
+            end: pt + 25,
+            category: "صلاة",
+            tagClass: "tag-prayer",
+            title: p.name,
+            details: "وقت صلاة ثابت مع استراحة قصيرة"
+          });
+        }
+      });
+
+      // 2) تثبيت وقت الانشغال
+      const busyParts = state.busyTime.split(/إلى|الى|-|–|حتى/);
+      const busyStartRaw = parseTime(busyParts[0], state.busyPeriod);
+      const busyEndRaw = busyParts[1] ? parseTime(busyParts[1], state.busyPeriod) : null;
+      if (busyStartRaw !== null) {
+        let bs = busyStartRaw;
+        if (bs < wake) bs += 1440;
+        let be = busyEndRaw !== null ? busyEndRaw : bs + 60;
+        if (be <= bs) be += 1440;
+        if (bs < sleep) {
+          blocks.push({
+            start: bs,
+            end: Math.min(be, sleep),
+            category: "انشغال",
+            tagClass: "tag-busy",
+            title: "وقت انشغال",
+            details: `${state.busyTime} (${state.busyPeriod})`
+          });
+        }
+      }
+
+      // 3) تثبيت وقت الهواية
+      if (!isNegative(state.hasHobby)) {
+        let hs = parseTime(state.hobbyTime, state.hobbyPeriod);
+        if (hs === null) hs = wake + Math.floor((sleep - wake) * 0.72);
+        if (hs < wake) hs += 1440;
+        blocks.push({
+          start: hs,
+          end: Math.min(hs + 45, sleep),
+          category: "هواية",
+          tagClass: "tag-hobby",
+          title: `ممارسة الهواية: ${state.hobbyName}`,
+          details: `${state.hobbyTime} (${state.hobbyPeriod})`
+        });
+      }
+
+      // دالة لإيجاد أول فترة فارغة خالية من أي تعارض
+      function findFreeSlot(preferredStart, durationMin) {
+        let cursor = preferredStart;
+        while (cursor + durationMin <= sleep) {
+          const conflict = blocks.find((b) => hasOverlap(cursor, cursor + durationMin, b.start, b.end));
+          if (!conflict) return cursor;
+          cursor = conflict.end + 10;
+        }
+        return null;
+      }
+
+      // 4) تخصيص وقت القرآن الكريم
+      const quranSlot = findFreeSlot(wake + 30, 30);
+      if (quranSlot !== null) {
+        blocks.push({
+          start: quranSlot,
+          end: quranSlot + 30,
+          category: "قرآن",
+          tagClass: "tag-quran",
+          title: "ورد القرآن الكريم",
+          details: "تلاوة وتدبر في وقت هادئ"
+        });
+      }
+
+      // 5) توزيع المواد الدراسية بأسمائها بدون أي تداخل
+      const totalAwake = sleep - wake;
+      const gap = Math.max(70, Math.floor((totalAwake - 120) / state.subjectsNames.length));
+      state.subjectsNames.forEach((subject, idx) => {
+        const preferred = wake + 75 + idx * gap;
+        const slot = findFreeSlot(preferred, 50) ?? findFreeSlot(wake + 30, 45);
+        if (slot !== null) {
+          blocks.push({
+            start: slot,
+            end: slot + 50,
+            category: "مذاكرة",
+            tagClass: "tag-study",
+            title: `مذاكرة: ${subject}`,
+            details: "جلسة تركيز 40 دقيقة + مراجعة 10 دقائق"
+          });
+        }
+      });
+
+      blocks.sort((a, b) => a.start - b.start);
+
+      summaryGrid.innerHTML = `
+        <div class="stat-box"><span>مدة الجدول</span><strong>${escapeHtml(state.duration)}</strong></div>
+        <div class="stat-box"><span>الاستيقاظ</span><strong>${escapeHtml(state.wakeTime)}</strong></div>
+        <div class="stat-box"><span>النوم</span><strong>${escapeHtml(state.sleepTime)}</strong></div>
+        <div class="stat-box"><span>عدد المواد</span><strong>${state.subjectsNames.length}</strong></div>
+      `;
+
+      scheduleBody.innerHTML = blocks
+        .map(
+          (b) => `
+          <tr>
+            <td>${formatTime(b.start)} — ${formatTime(b.end)}</td>
+            <td><span class="tag ${b.tagClass}">${b.category}</span></td>
+            <td><strong>${escapeHtml(b.title)}</strong></td>
+            <td>${escapeHtml(b.details)}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // الاتصال بـ Gemini API لشرح الدرس الصعب وتوليد تمارين
+    document.getElementById("explainBtn").addEventListener("click", async () => {
+  const subject = document.getElementById("hardSubjectInput").value.trim();
+  const lesson = document.getElementById("hardLessonInput").value.trim();
+  const aiError = document.getElementById("aiError");
+  const aiResult = document.getElementById("aiResult");
+
+  aiError.textContent = "";
+  aiResult.classList.add("hidden");
+
+  if (!subject && !lesson) {
+    aiError.textContent = "يرجى كتابة المادة أو الدرس أو أي سؤال تريد الإجابة عنه.";
+    return;
+  }
+
+  aiResult.textContent = "جاري تحضير الإجابة والشرح...";
+  aiResult.classList.remove("hidden");
+
+  try {
+    const response = await fetch("/api/explain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        subject,
+        lesson,
+        question: subject && !lesson ? subject : ""
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "تعذر الحصول على الإجابة.");
+    }
+
+    aiResult.textContent = data.reply;
+  } catch (err) {
+    aiResult.classList.add("hidden");
+    aiError.textContent = err.message || "حدث خطأ أثناء الاتصال بالخدمة.";
+  }
+});
+    restartBtn.addEventListener("click", () => {
+      currentStep = 0;
+      state.subjectsNames = [];
+      resultCard.classList.add("hidden");
+      wizardCard.classList.remove("hidden");
+      renderStep();
+    });
+
+    renderStep();
+  </script>
+</body>
+</html>
